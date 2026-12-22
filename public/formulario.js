@@ -1,11 +1,10 @@
-
-
 const formulario = document.getElementById("formulario");
+const params = new URLSearchParams(window.location.search);
+const clienteId = params.get("id");
 
 function mostrarError(campo, texto) {
   document.getElementById("error-" + campo).textContent = texto;
 }
-
 
 function validar() {
   let correcto = true;
@@ -16,7 +15,6 @@ function validar() {
   const poliza = document.getElementById("poliza").value;
   const pago = document.getElementById("pago").value;
   const documentacion = document.getElementById("documentacion").value;
-
 
   if (nombre === "") {
     mostrarError("nombre", "El nombre es obligatorio.");
@@ -78,15 +76,45 @@ function validar() {
   return correcto;
 }
 
-formulario.addEventListener("submit", function (e) {
+async function cargarClienteParaEditar() {
+  if (!clienteId) return;
+
+  const titulo = document.querySelector("h1");
+  const boton = formulario.querySelector("button[type='submit']");
+  const mensaje = document.getElementById("mensaje");
+
+  if (titulo) titulo.textContent = `Editar cliente #${clienteId}`;
+  if (boton) boton.textContent = "Actualizar";
+
+  try {
+    const res = await fetch(`/api/clientes/${clienteId}`);
+    const data = await res.json();
+
+    if (!res.ok) {
+      mensaje.textContent = data.error || "No se encontró el cliente a editar.";
+      return;
+    }
+
+    document.getElementById("nombre").value = data.nombre || "";
+    document.getElementById("telefono").value = data.telefono || "";
+    document.getElementById("aseguradora").value = data.aseguradora || "";
+    document.getElementById("poliza").value = data.poliza || "";
+    document.getElementById("pago").value = data.pago || "";
+    document.getElementById("documentacion").value = data.documentacion || "";
+  } catch (err) {
+    mensaje.textContent = "No se pudo conectar con el servidor para cargar el cliente.";
+  }
+}
+
+formulario.addEventListener("submit", async function (e) {
   e.preventDefault();
 
+  const mensaje = document.getElementById("mensaje");
+  mensaje.textContent = "";
+
   if (!validar()) {
-    document.getElementById("mensaje").textContent = "";
     return;
   }
-
-  const clientes = JSON.parse(sessionStorage.getItem("clientes")) || [];
 
   const cliente = {
     nombre: document.getElementById("nombre").value.trim(),
@@ -97,9 +125,37 @@ formulario.addEventListener("submit", function (e) {
     documentacion: document.getElementById("documentacion").value
   };
 
-  clientes.push(cliente);
-  sessionStorage.setItem("clientes", JSON.stringify(clientes));
+  const url = clienteId ? `/api/clientes/${clienteId}` : "/api/clientes";
+  const method = clienteId ? "PUT" : "POST";
 
-  formulario.reset();
-  document.getElementById("mensaje").textContent = "Cliente guardado correctamente.";
+  try {
+    const res = await fetch(url, {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(cliente)
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      if (data.errores) {
+        Object.entries(data.errores).forEach(([campo, texto]) => {
+          mostrarError(campo, texto);
+        });
+      }
+      mensaje.textContent = data.error || "Error al guardar los datos.";
+      return;
+    }
+
+    if (clienteId) {
+      mensaje.textContent = `Cliente #${data.id} actualizado correctamente.`;
+    } else {
+      formulario.reset();
+      mensaje.textContent = `Cliente guardado correctamente (ID: ${data.id}).`;
+    }
+  } catch (err) {
+    mensaje.textContent = "Error de conexión con el servidor. Verifica que esté encendido.";
+  }
 });
+
+cargarClienteParaEditar();

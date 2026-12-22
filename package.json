@@ -1,10 +1,11 @@
 {
   "name": "proyecto_medio_ciclo",
   "version": "1.0.0",
-  "description": "Aqui se subiran los avances del proyecto de medio ciclo\r //y octavo se verifica si los codigo clientes.html, formulario.html y index.html cumple con los requisitos de los puntaje de Accesibilidad en Lighthouse",
-  "main": "clientes.js",
+  "description": "Aqui se subiran los avances del proyecto de medio ciclo",
+  "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
   },
   "repository": {
     "type": "git",

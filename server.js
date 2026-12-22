@@ -6,12 +6,7 @@ const PORT = process.env.PORT || 3000;
 
 app.use(express.json()); 
 
-["index.html", "formulario.html", "clientes.html", "formulario.js", "clientes.js", "style.css"]
-  .forEach((archivo) => {
-    app.get("/" + archivo, (req, res) => res.sendFile(path.join(__dirname, archivo)));
-  });
-app.get("/", (req, res) => res.sendFile(path.join(__dirname, "index.html")));
-
+app.use(express.static(path.join(__dirname, "public")));
 let clientes = [];
 let siguienteId = 1;
 
