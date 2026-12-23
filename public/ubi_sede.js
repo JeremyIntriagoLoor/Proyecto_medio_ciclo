@@ -1,4 +1,4 @@
-const Sede = [-1.0447, -80.4559];
+const Sede = [-1.047214, -80.457024];
 const info = document.getElementById('info');
 const estado = document.getElementById('estado');
 const boton = document.getElementById('ubicar');
@@ -7,46 +7,29 @@ const mapa = L.map('mapa').setView(Sede, 15);
 const capa = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 L.tileLayer(capa, {
   maxZoom: 19,
-  attribution: '&copy; OpenStreetMap'
+  attribution: '&copy; OpenStreetMap',
+  referrerPolicy: 'strict-origin-when-cross-origin'
 }).addTo(mapa);
 
 L.marker(Sede).addTo(mapa).bindPopup('Sede');
 
-boton.addEventListener('click', () => {
-  if (!('geolocation' in navigator)) {
-    info.textContent = 'Geolocalización no disponible.';
-    return;
+const enlace = `https://www.google.com/maps?q=${Sede[0]},${Sede[1]}`;
+const mensaje = `Ubicación de la sede: ${enlace}`;
+
+boton.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(mensaje);
+    info.textContent = 'Mensaje copiado en el portapapeles. ';
+  } catch (err) {
+    info.textContent = 'No se pudo copiar. Use este enlace: ';
   }
-  info.textContent = 'Obteniendo ubicación...';
-  const opciones = {
-    enableHighAccuracy: true,
-    timeout: 10000,
-    maximumAge: 0
-  };
-  navigator.geolocation.getCurrentPosition(
-    mostrarPosicion, mostrarError, opciones
-  );
+  const link = document.createElement('a');
+  link.href = enlace;
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.textContent = 'Ver ubicación de la sede';
+  info.appendChild(link);
 });
-
-function mostrarPosicion(pos) {
-  const { latitude, longitude, accuracy } = pos.coords;
-  const yo = [latitude, longitude];
-  L.marker(yo).addTo(mapa)
-    .bindPopup('Usted está aquí').openPopup();
-  L.circle(yo, { radius: accuracy }).addTo(mapa);
-  mapa.setView(yo, 16);
-  const km = (mapa.distance(yo, Sede) / 1000).toFixed(2);
-  info.textContent = `Precisión: ${Math.round(accuracy)} m. Distancia a la Sede: ${km} km`;
-}
-
-function mostrarError(err) {
-  const mensajes = {
-    1: 'Permiso denegado por el usuario.',
-    2: 'Ubicación no disponible.',
-    3: 'Se agotó el tiempo de espera.'
-  };
-  info.textContent = mensajes[err.code];
-}
 
 function actualizarConexion() {
   const enLinea = navigator.onLine;
