@@ -6,6 +6,12 @@ function mostrarError(campo, texto) {
   document.getElementById("error-" + campo).textContent = texto;
 }
 
+function mostrarMensaje(texto, esError) {
+  const mensaje = document.getElementById("mensaje");
+  mensaje.textContent = texto;
+  mensaje.className = esError ? "mensaje-error" : "mensaje-exito";
+}
+
 function validar() {
   let correcto = true;
 
@@ -91,7 +97,7 @@ async function cargarClienteParaEditar() {
     const data = await res.json();
 
     if (!res.ok) {
-      mensaje.textContent = data.error || "No se encontró el cliente a editar.";
+      mostrarMensaje(data.error || "No se encontró el cliente a editar.", true);
       return;
     }
 
@@ -102,7 +108,7 @@ async function cargarClienteParaEditar() {
     document.getElementById("pago").value = data.pago || "";
     document.getElementById("documentacion").value = data.documentacion || "";
   } catch (err) {
-    mensaje.textContent = "No se pudo conectar con el servidor para cargar el cliente.";
+    mostrarMensaje("No se pudo conectar con el servidor para cargar el cliente.", true);
   }
 }
 
@@ -143,18 +149,18 @@ formulario.addEventListener("submit", async function (e) {
           mostrarError(campo, texto);
         });
       }
-      mensaje.textContent = data.error || "Error al guardar los datos.";
+      mostrarMensaje(data.error || "Error al guardar los datos.", true);
       return;
     }
 
     if (clienteId) {
-      mensaje.textContent = `Cliente #${data.id} actualizado correctamente.`;
+      mostrarMensaje(`Cliente #${data.id} actualizado correctamente.`, false);
     } else {
       formulario.reset();
-      mensaje.textContent = `Cliente guardado correctamente (ID: ${data.id}).`;
+      mostrarMensaje(`Cliente guardado correctamente (ID: ${data.id}).`, false);
     }
   } catch (err) {
-    mensaje.textContent = "Error de conexión con el servidor. Verifica que esté encendido.";
+    mostrarMensaje("Error de conexión con el servidor. Verifica que esté encendido.", true);
   }
 });
 
